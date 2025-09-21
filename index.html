@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>4. Sınıf Eş Anlamlı Kelimeler</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ok:#22c55e;
+      --no:#ef4444;
+      --gold:#facc15;
+      --fg:#0b1324;
+      --glass:#ffffff;
+    }
+    body{ font-family:'Quicksand',system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial; color: #0b1324; }
+    /* Simple modern gradient background */
+    .bg-smooth{
+      background:
+        radial-gradient(60% 80% at 20% 10%, #a7f3d0 0%, transparent 60%),
+        radial-gradient(60% 80% at 80% 20%, #93c5fd 0%, transparent 60%),
+        radial-gradient(60% 80% at 50% 90%, #fbcfe8 0%, transparent 60%),
+        linear-gradient(135deg, #dbeafe, #cffafe);
+    }
+
+    /* Glass card */
+    .glass{
+      background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.72));
+      border: 1px solid rgba(255,255,255,.7);
+      box-shadow: 0 10px 30px rgba(0,0,0,.08);
+      backdrop-filter: blur(6px);
+    }
+    .title{
+      letter-spacing:.3px;
+      text-shadow: 0 1px 0 rgba(255,255,255,.7);
+    }
+
+    /* Option tile */
+    .tile{
+      position: relative;
+      border-radius: 16px;
+      padding: 16px 18px;
+      background: white;
+      border: 2px solid rgba(0,0,0,.06);
+      transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease, background-color .2s ease;
+      box-shadow: 0 6px 18px rgba(0,0,0,.06);
+    }
+    .tile:hover{ transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,.08); }
+    .tile-correct{ border-color: rgba(34,197,94,.9) !important; box-shadow: 0 0 0 4px rgba(34,197,94,.18), 0 16px 28px rgba(0,0,0,.1) !important; }
+    .tile-wrong{ border-color: rgba(239,68,68,.9) !important; box-shadow: 0 0 0 4px rgba(239,68,68,.18), 0 16px 28px rgba(0,0,0,.1) !important; }
+    .shake{ animation: shake .25s linear 0s 2; }
+    @keyframes shake{
+      0%{ transform: translateX(0); } 25%{ transform: translateX(-4px); } 50%{ transform: translateX(4px); } 75%{ transform: translateX(-3px); } 100%{ transform: translateX(0); }
+    }
+
+    /* Colored chips behind badges */
+    .chip{
+      position:absolute; inset:-2px; border-radius: 16px; opacity: .12; pointer-events:none;
+      transition: opacity .2s ease;
+    }
+    .tile:hover .chip{ opacity:.22; }
+
+    /* Toast */
+    .toast{ pointer-events:none; transform: translateY(10px) scale(.98); opacity:0; transition: all .25s ease; }
+    .toast.show{ transform: translateY(0) scale(1); opacity:1; }
+
+    /* Hearts + Stars */
+    .heart path{ stroke: #ef4444; stroke-width: 2.2; }
+    .heart.filled path{ fill: #ef4444; }
+    .star path{ stroke:#fbbf24; stroke-width:2; }
+    .star.filled path{ fill:#facc15; filter: drop-shadow(0 0 10px rgba(250,204,21,.45)); }
+
+    /* Progress bar */
+    .glow{ box-shadow: inset 0 0 14px rgba(59,130,246,.2), 0 8px 18px rgba(0,0,0,.05); }
+
+    /* Small helper labels */
+    .badge{
+      color:#0b1324; font-weight:700; border-radius:12px; padding:6px 10px;
+      background: linear-gradient(135deg, #fef08a, #fcd34d);
+      text-shadow: 0 1px 0 rgba(255,255,255,.6);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-smooth flex items-center justify-center p-4">
+  <div class="w-full max-w-3xl">
+    <!-- Header -->
+    <header class="glass rounded-3xl p-5 sm:p-6 mb-4 sm:mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <!-- Sürüm etiketi kaldırıldı -->
+          <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold title">4. Sınıf Eş Anlamlı Kelimeler</h1>
+          <p class="text-sm sm:text-base text-slate-600">4. Sınıf | 16 Soru • 4 Can</p>
+        </div>
+        <div class="flex items-center gap-5">
+          <div id="lives" class="flex items-center gap-2"></div>
+          <div class="text-right">
+            <div class="text-xs text-slate-500">Puan</div>
+            <div class="text-xl font-semibold"><span id="score">0</span> / 16</div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4">
+        <div class="w-full h-3 rounded-full bg-blue-100 glow overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-blue-400 via-cyan-400 to-teal-300 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <div class="mt-1 text-right text-xs text-slate-600"><span id="qIndex">1</span>/16</div>
+      </div>
+    </header>
+
+    <!-- Question Card -->
+    <main class="glass rounded-3xl p-5 sm:p-8">
+      <div class="mb-5 sm:mb-6">
+        <span class="badge">Eş Anlam</span>
+        <h2 id="question" class="mt-3 sm:mt-4 text-xl sm:text-2xl font-bold leading-snug">
+          Hazırsan başlayalım!
+        </h2>
+      </div>
+
+      <!-- Options -->
+      <div id="options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"></div>
+
+      <p class="mt-5 text-sm text-slate-600">
+        Seçeneğe dokun; doğru/yanlış uyarısı gelir ve otomatik olarak sonraki soruya geçersin.
+      </p>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="toast fixed left-1/2 -translate-x-1/2 bottom-6 px-4 py-3 rounded-xl text-base font-semibold shadow-lg glass border border-white/60"></div>
+
+    <!-- Result Modal -->
+    <div id="result" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4">
+      <div class="glass rounded-3xl max-w-lg w-full p-6 sm:p-8 relative">
+        <h3 class="text-2xl sm:text-3xl font-extrabold title text-center">Sınav Sonucu</h3>
+
+        <div class="mt-4 flex justify-center gap-3 sm:gap-4" id="stars"></div>
+
+        <div class="mt-6 grid grid-cols-2 gap-4 text-center">
+          <div class="rounded-2xl p-4 border border-green-200 bg-green-50">
+            <div class="text-sm text-slate-600">Doğru</div>
+            <div id="rightCount" class="text-2xl font-bold text-green-600">0</div>
+          </div>
+          <div class="rounded-2xl p-4 border border-red-200 bg-red-50">
+            <div class="text-sm text-slate-600">Yanlış</div>
+            <div id="wrongCount" class="text-2xl font-bold text-red-600">0</div>
+          </div>
+        </div>
+
+        <div class="mt-6 rounded-2xl p-4 border border-blue-200 bg-blue-50">
+          <div class="text-center">
+            <div class="text-sm text-slate-600">Toplam Puan</div>
+            <div class="text-3xl font-extrabold"><span id="finalScore">0</span> / 16</div>
+          </div>
+          <div class="mt-4 w-full h-3 rounded-full bg-blue-100 glow overflow-hidden">
+            <div id="finalProgress" class="h-full bg-gradient-to-r from-blue-400 via-cyan-400 to-teal-300 rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row gap-3">
+          <button id="retryBtn" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-white font-semibold transition">
+            ↻ Tekrar Oyna
+          </button>
+          <button id="closeBtn" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-white font-semibold transition">
+            Kapat
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Game data
+    const MAX_LIVES = 4;
+    const TOTAL_QUESTIONS = 16;
+
+    // %80+ yeni içerik ile güncellenmiş soru havuzu
+    const QUESTIONS = [
+      { q: '"ev" kelimesinin eş anlamlısı hangisi?', a: 'konut', options: ['konut','okul','şehir','yurt'] },
+      { q: '"kalp" kelimesinin eş anlamlısı hangisi?', a: 'yürek', options: ['yürek','beyaz','baş','şahıs'] },
+      { q: '"yaşam" kelimesinin eş anlamlısı hangisi?', a: 'hayat', options: ['hayat','zaman','dünya','öykü'] },
+      { q: '"öğrenci" kelimesinin eş anlamlısı hangisi?', a: 'talebe', options: ['talebe','öğretmen','muallim','doktor'] },
+      { q: '"beyaz" kelimesinin eş anlamlısı hangisi?', a: 'ak', options: ['ak','siyah','kırmızı','kara'] },
+      { q: '"zaman" kelimesinin eş anlamlısı hangisi?', a: 'vakit', options: ['vakit','yıl','anlam','cümle'] },
+      { q: '"siyah" kelimesinin eş anlamlısı hangisi?', a: 'kara', options: ['kara','beyaz','ak','kırmızı'] },
+      { q: '"yıl" kelimesinin eş anlamlısı hangisi?', a: 'sene', options: ['sene','asır','yüzyıl','vakit'] },
+      { q: '"doktor" kelimesinin eş anlamlısı hangisi?', a: 'hekim', options: ['hekim','öğretmen','yargıç','ozan'] },
+      { q: '"soru" kelimesinin eş anlamlısı hangisi?', a: 'sual', options: ['sual','cevap','yanıt','öneri'] },
+      { q: '"sonbahar" kelimesinin eş anlamlısı hangisi?', a: 'güz', options: ['güz','sene','asır','yüzyıl'] },
+      { q: '"armağan" kelimesinin eş anlamlısı hangisi?', a: 'hediye', options: ['hediye','sebep','fayda','gıda'] },
+      { q: '"cevap" kelimesinin eş anlamlısı hangisi?', a: 'yanıt', options: ['yanıt','soru','sual','öğüt'] },
+      { q: '"tane" kelimesinin eş anlamlısı hangisi?', a: 'adet', options: ['adet','isim','ad','kelime'] },
+      { q: '"büyük" kelimesinin eş anlamlısı hangisi?', a: 'iri', options: ['iri','zayıf','cılız','kent'] },
+      { q: '"öykü" kelimesinin eş anlamlısı hangisi?', a: 'hikâye', options: ['hikâye','şair','ozan','serüven'] },
+    ];
+
+    // Utility
+    function shuffle(arr){
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
+      }
+      return a;
+    }
+
+    // State
+    let current = 0;
+    let lives = MAX_LIVES;
+    let score = 0;
+    let locked = false;
+
+    // Elements
+    const qEl = document.getElementById('question');
+    const optsEl = document.getElementById('options');
+    const scoreEl = document.getElementById('score');
+    const qIndexEl = document.getElementById('qIndex');
+    const progressBar = document.getElementById('progressBar');
+    const livesEl = document.getElementById('lives');
+    const toastEl = document.getElementById('toast');
+
+    const resultEl = document.getElementById('result');
+    const starsEl = document.getElementById('stars');
+    const rightCountEl = document.getElementById('rightCount');
+    const wrongCountEl = document.getElementById('wrongCount');
+    const finalScoreEl = document.getElementById('finalScore');
+    const finalProgressEl = document.getElementById('finalProgress');
+    const retryBtn = document.getElementById('retryBtn');
+    const closeBtn = document.getElementById('closeBtn');
+
+    // Color accents for options
+    const chips = [
+      {from:'#fb7185', to:'#fca5a5'}, // rose
+      {from:'#f59e0b', to:'#fbbf24'}, // amber
+      {from:'#34d399', to:'#86efac'}, // emerald
+      {from:'#38bdf8', to:'#7dd3fc'}, // sky
+      {from:'#a78bfa', to:'#c4b5fd'}, // violet
+      {from:'#f472b6', to:'#f9a8d4'}, // pink
+      {from:'#22d3ee', to:'#67e8f9'}, // cyan
+      {from:'#f97316', to:'#fb923c'}, // orange
+    ];
+
+    function renderLives(){
+      livesEl.innerHTML = '';
+      for(let i=0;i<MAX_LIVES;i++){
+        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('viewBox','0 0 24 24');
+        svg.setAttribute('width','26');
+        svg.setAttribute('height','26');
+        svg.classList.add('heart');
+        if(i < lives) svg.classList.add('filled');
+        const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+        path.setAttribute('d','M12.1 8.64l-.1.1-.1-.1C10.14 6.86 7.4 6.86 5.64 8.62c-1.76 1.76-1.76 4.6 0 6.36l.1.1L12 21l6.26-5.92.1-.1c1.76-1.76 1.76-4.6 0-6.36-1.76-1.76-4.5-1.76-6.26 0z');
+        path.setAttribute('fill','none');
+        svg.appendChild(path);
+        livesEl.appendChild(svg);
+      }
+    }
+
+    function showToast(text, ok=true){
+      toastEl.textContent = text;
+      toastEl.style.color = ok ? 'var(--ok)' : 'var(--no)';
+      toastEl.classList.add('show');
+      setTimeout(()=> toastEl.classList.remove('show'), 900);
+    }
+
+    function updateHeader(){
+      scoreEl.textContent = score;
+      qIndexEl.textContent = Math.min(current+1, TOTAL_QUESTIONS);
+      progressBar.style.width = Math.round((current)/TOTAL_QUESTIONS*100) + '%';
+      renderLives();
+    }
+
+    function renderQuestion(){
+      locked = false;
+      updateHeader();
+
+      const item = QUESTIONS[current];
+      qEl.textContent = item.q;
+
+      const shuffled = shuffle(item.options);
+      optsEl.innerHTML = '';
+
+      shuffled.forEach((txt, idx)=>{
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tile w-full text-left group focus:outline-none';
+        btn.setAttribute('data-correct', String(txt === item.a));
+      const chip = chips[idx % chips.length];
+
+        const chipEl = document.createElement('div');
+        chipEl.className = 'chip';
+        chipEl.style.background = `linear-gradient(135deg, ${chip.from}, ${chip.to})`;
+
+        const inner = document.createElement('div');
+        inner.className = 'relative flex items-center gap-3';
+
+        const badge = document.createElement('span');
+        badge.className = 'shrink-0 px-2.5 py-1 rounded-lg text-sm font-bold';
+        badge.style.color = '#0b1324';
+        badge.style.background = `linear-gradient(135deg, ${chip.from}, ${chip.to})`;
+        badge.textContent = String.fromCharCode(65 + idx); // A,B,C,D
+
+        const text = document.createElement('span');
+        text.className = 'text-base sm:text-lg';
+        text.textContent = txt;
+
+        inner.appendChild(badge);
+        inner.appendChild(text);
+
+        btn.appendChild(chipEl);
+        btn.appendChild(inner);
+
+        btn.addEventListener('click', onChoose);
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function onChoose(e){
+      if(locked) return;
+      locked = true;
+
+      const target = e.currentTarget;
+      const isCorrect = target.getAttribute('data-correct') === 'true';
+
+      const all = Array.from(optsEl.querySelectorAll('button'));
+      all.forEach(b => b.disabled = true);
+
+      if(isCorrect){
+        target.classList.add('tile-correct');
+        score++;
+        showToast('Doğru! ✔️', true);
+      }else{
+        target.classList.add('tile-wrong','shake');
+        lives = Math.max(0, lives - 1);
+        showToast('Yanlış! ✖️', false);
+      }
+
+      setTimeout(()=>{
+        current++;
+        if(lives <= 0 || current >= TOTAL_QUESTIONS){
+          finish();
+        }else{
+          renderQuestion();
+        }
+      }, 900);
+    }
+
+    function starFill(score){
+      if(score >= 14) return 3;
+      if(score >= 9) return 2;
+      if(score >= 1) return 1;
+      return 0;
+    }
+
+    function buildStars(n){
+      starsEl.innerHTML = '';
+      for(let i=0;i<3;i++){
+        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('viewBox','0 0 24 24');
+        svg.setAttribute('width','44');
+        svg.setAttribute('height','44');
+        svg.classList.add('star');
+        if(i < n) svg.classList.add('filled');
+        const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+        path.setAttribute('d','M12 2l2.9 6.1 6.7.9-4.9 4.7 1.2 6.6L12 17.8 6.1 20.3l1.2-6.6-4.9-4.7 6.7-.9L12 2z');
+        svg.appendChild(path);
+        starsEl.appendChild(svg);
+      }
+    }
+
+    function finish(){
+      progressBar.style.width = '100%';
+
+      const wrong = Math.min(TOTAL_QUESTIONS, TOTAL_QUESTIONS - score);
+      rightCountEl.textContent = score;
+      wrongCountEl.textContent = wrong;
+      finalScoreEl.textContent = score;
+      finalProgressEl.style.width = Math.round((score/TOTAL_QUESTIONS)*100) + '%';
+
+      buildStars(starFill(score));
+
+      resultEl.classList.remove('hidden');
+      resultEl.classList.add('flex');
+    }
+
+    function resetGame(){
+      current = 0;
+      lives = MAX_LIVES;
+      score = 0;
+      resultEl.classList.add('hidden');
+      resultEl.classList.remove('flex');
+      renderQuestion();
+    }
+
+    // Events
+    document.getElementById('retryBtn').addEventListener('click', (e)=>{ e.preventDefault(); resetGame(); });
+    document.getElementById('closeBtn').addEventListener('click', (e)=>{ e.preventDefault(); resetGame(); });
+
+    // Init
+    renderLives();
+    renderQuestion();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'982bbbe7531e1e46',t:'MTc1ODQ4MDQ3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
